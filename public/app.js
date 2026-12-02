@@ -1328,7 +1328,7 @@ function bindEvents() {
 
   $("shareRefBtn").addEventListener("click", () => {
     shareToTelegram(
-      $("refLinkInput").value,
+      `https://t.me/${state.botUsername}`,
       "Ushbu bot orqali har kuni Qur'oni Karim o'qib, 30 pora xatm qilishingiz mumkin. O'zi sizga eslatadi va ilhomlantiradi."
     );
   });

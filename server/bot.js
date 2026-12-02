@@ -119,21 +119,23 @@ export function createTelegramBot(db) {
     const user = await db.upsertUser({
       telegramId: String(from.id)
     });
+    const cleanBotLink = `https://t.me/${botUsername}`;
     const refLink = `https://t.me/${botUsername}?start=ref_${user.telegramId}`;
     const inviteText =
       `Ushbu bot orqali har kuni Qur'oni Karim o'qib, 30 pora xatm qilishingiz mumkin. O'zi sizga eslatadi va ilhomlantiradi.`;
-    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent(inviteText)}`;
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(cleanBotLink)}&text=${encodeURIComponent(inviteText)}`;
 
-    // 1. Short stats notice
+    // 1. Short stats notice + personal tracking link
     await ctx.reply(
-      `🤝 <b>Yaqinlaringizni Qur'onga chorlang — savobi sizga ham!</b>\n👥 Siz orqali qo'shilganlar: <b>${user.referralCount || 0} nafar</b>\n\nPastdagi tayyor xabarni do'stlaringizga yuboring (Forward) yoki tugmani bosing 👇`,
+      `🤝 <b>Yaqinlaringizni Qur'onga chorlang — savobi sizga ham!</b>\n👥 Siz orqali qo'shilganlar: <b>${user.referralCount || 0} nafar</b>\n🔗 Shaxsiy hisob havolangiz: <code>${refLink}</code>\n\nChiroyli kartochkali xabarni do'stlaringizga yuboring (Forward) yoki pastdagi tugmani bosing 👇`,
       { parse_mode: "HTML" }
     );
 
-    // 2. Clean forward-ready message with full Telegram Rich Link Preview card!
-    await ctx.reply(`${inviteText} ${refLink}`, {
+    // 2. Clean forward-ready message using clean t.me/bot link so Telegram ALWAYS renders the rich logo card!
+    await ctx.reply(`${inviteText} ${cleanBotLink}`, {
       link_preview_options: {
         is_disabled: false,
+        url: cleanBotLink,
         prefer_small_media: true,
         show_above_text: false
       },
