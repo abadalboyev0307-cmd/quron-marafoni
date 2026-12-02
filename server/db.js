@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { Pool } from "pg";
+import pg from "pg";
 import { getWorldStage } from "./quranData.js";
+
+const { Pool } = pg;
 
 const DATA_DIR = path.resolve(process.cwd(), "data");
 const JSON_DB_PATH = path.join(DATA_DIR, "db.json");
@@ -551,14 +553,20 @@ class LocalJsonDB {
 class PostgresDB {
   constructor(connectionString) {
     this.mode = "postgres";
+    this.connectionString = connectionString;
+    const isInternalOrLocal =
+      connectionString.includes("localhost") ||
+      connectionString.includes("127.0.0.1") ||
+      /@dpg-[a-z0-9-]+-[a-z](?::\d+)?\//i.test(connectionString);
+    this.useSsl = !isInternalOrLocal;
     this.pool = new Pool({
       connectionString,
-      ssl: connectionString.includes("localhost") ? false : { rejectUnauthorized: false }
+      ssl: this.useSsl ? { rejectUnauthorized: false } : false
     });
   }
 
   async init() {
-    await this.pool.query(`
+    const schemaSql = `
       CREATE TABLE IF NOT EXISTS users (
         telegram_id TEXT PRIMARY KEY,
         display_name TEXT DEFAULT '',
@@ -617,7 +625,21 @@ class PostgresDB {
       );
 
       CREATE INDEX IF NOT EXISTS idx_daily_logs_date ON daily_logs(date);
-    `);
+    `;
+
+    try {
+      await this.pool.query(schemaSql);
+    } catch (err) {
+      // Automatically retry with opposite SSL setting (handles both internal and external Render/cloud Postgres)
+      console.warn(`[DB] First PG connect failed (${err.message}), retrying with SSL=${!this.useSsl}...`);
+      await this.pool.end().catch(() => {});
+      this.useSsl = !this.useSsl;
+      this.pool = new Pool({
+        connectionString: this.connectionString,
+        ssl: this.useSsl ? { rejectUnauthorized: false } : false
+      });
+      await this.pool.query(schemaSql);
+    }
   }
 
   _mapUser(r) {

@@ -143,8 +143,8 @@ async function main() {
   app.get("/api/report/card.png", auth, async (req, res) => {
     try {
       const report = await db.getWeeklyReport(req.user.telegramId);
-      const botUsername = botRuntime?.getBotUsername?.() || (process.env.BOT_USERNAME || "quronmarafon_bot").replace(/^@/, "");
-      const png = renderWeeklyReportPng(report, botUsername);
+      const botUsername = botRuntime?.getBotUsername?.() || (process.env.BOT_USERNAME || "quronmarafon_uz_bot").replace(/^@/, "");
+      const png = await renderWeeklyReportPng(report, botUsername);
       res.setHeader("Content-Type", "image/png");
       res.setHeader("Cache-Control", "no-store");
       res.send(png);
@@ -205,22 +205,26 @@ async function main() {
     res.sendFile(path.join(PUBLIC_DIR, "index.html"));
   });
 
-  app.listen(PORT, async () => {
-    console.log(`🌙 Qur'on Marafoni server running on http://localhost:${PORT}`);
+  app.listen(PORT, "0.0.0.0", async () => {
+    console.log(`🌙 Qur'on Marafoni server running on http://0.0.0.0:${PORT}`);
     if (botRuntime) {
-      await botRuntime.initBotMetadata();
-      if (process.env.BOT_MODE === "webhook") {
-        const webAppUrl = (process.env.WEBAPP_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
-        if (webAppUrl.startsWith("https://")) {
-          const webhookUrl = `${webAppUrl}/api/telegram/webhook`;
-          await botRuntime.bot.api.setWebhook(webhookUrl);
-          console.log(`[Bot] Webhook registered: ${webhookUrl}`);
+      try {
+        await botRuntime.initBotMetadata();
+        if (process.env.BOT_MODE === "webhook") {
+          const webAppUrl = (process.env.WEBAPP_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
+          if (webAppUrl.startsWith("https://")) {
+            const webhookUrl = `${webAppUrl}/api/telegram/webhook`;
+            await botRuntime.bot.api.setWebhook(webhookUrl);
+            console.log(`[Bot] Webhook registered: ${webhookUrl}`);
+          } else {
+            console.warn("[Bot] BOT_MODE=webhook requires HTTPS WEBAPP_URL or RENDER_EXTERNAL_URL!");
+          }
         } else {
-          console.warn("[Bot] BOT_MODE=webhook requires HTTPS WEBAPP_URL or RENDER_EXTERNAL_URL!");
+          await botRuntime.bot.api.deleteWebhook().catch(() => {});
+          botRuntime.bot.start({ onStart: () => console.log("[Bot] Long polling started!") });
         }
-      } else {
-        await botRuntime.bot.api.deleteWebhook().catch(() => {});
-        botRuntime.bot.start({ onStart: () => console.log("[Bot] Long polling started!") });
+      } catch (err) {
+        console.error("[Bot] Startup setup error (server stays up):", err.message);
       }
     }
   });

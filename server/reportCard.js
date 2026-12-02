@@ -1,4 +1,18 @@
-import { Resvg } from "@resvg/resvg-js";
+let ResvgClass = null;
+let resvgLoaded = false;
+
+async function getResvg() {
+  if (resvgLoaded) return ResvgClass;
+  resvgLoaded = true;
+  try {
+    const mod = await import("@resvg/resvg-js");
+    ResvgClass = mod.Resvg || mod.default?.Resvg || null;
+  } catch (err) {
+    console.warn("[ReportCard] @resvg/resvg-js unavailable, PNG disabled:", err.message);
+    ResvgClass = null;
+  }
+  return ResvgClass;
+}
 
 function escapeXml(str) {
   return String(str ?? "")
@@ -44,7 +58,6 @@ export function buildWeeklyReportSvg(report, botUsername = "quronmarafon_uz_bot"
   <rect width="900" height="520" rx="28" fill="url(#goldGlow)"/>
   <rect x="14" y="14" width="872" height="492" rx="22" fill="none" stroke="#DFB462" stroke-opacity="0.32" stroke-width="1.5"/>
 
-  <!-- Subtle Rub el Hizb geometric watermark -->
   <g transform="translate(808,90)" fill="none" stroke="#DFB462" stroke-opacity="0.18" stroke-width="2">
     <rect x="-46" y="-46" width="92" height="92" rx="6"/>
     <rect x="-46" y="-46" width="92" height="92" rx="6" transform="rotate(45)"/>
@@ -71,7 +84,9 @@ export function buildWeeklyReportSvg(report, botUsername = "quronmarafon_uz_bot"
 </svg>`;
 }
 
-export function renderWeeklyReportPng(report, botUsername) {
+export async function renderWeeklyReportPng(report, botUsername) {
+  const Resvg = await getResvg();
+  if (!Resvg) throw new Error("PNG renderer unavailable on this host");
   const svg = buildWeeklyReportSvg(report, botUsername);
   const resvg = new Resvg(svg, {
     fitTo: { mode: "width", value: 900 },

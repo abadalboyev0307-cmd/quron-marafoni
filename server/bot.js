@@ -66,7 +66,7 @@ export function createTelegramBot(db) {
     }
 
     try {
-      const pngBuffer = renderWeeklyReportPng(report, botUsername);
+      const pngBuffer = await renderWeeklyReportPng(report, botUsername);
       await bot.api.sendPhoto(chatId, new InputFile(pngBuffer, "haftalik-hisobot.png"), {
         caption,
         parse_mode: "HTML",
