@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F4EC" />
+  <title>QUR'ON MARAFONI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top persistent header bar (Streak + Bugungi maqsad, 1-to-1 Zikr Marafoni) -->
+    <header class="top-bar">
+      <div class="streak-pill" id="streakPill" title="Uzluksiz kunlar (Streak)">
+        <span class="streak-flame">🔥</span>
+        <span id="streakText">0 kun</span>
+      </div>
+      <div class="goal-wrap">
+        <div class="goal-head">
+          <span class="goal-label">Bugungi maqsad</span>
+          <span class="goal-fraction"><strong id="todayCountSmall">0</strong> / <span id="dailyGoalText">1</span> pora</span>
+        </div>
+        <div class="goal-track">
+          <div class="goal-fill" id="goalFill" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main scrollable view container -->
+    <main class="main-content">
+      <!-- ==================== TAB 1: QUR'ON (PORA MARAFONI + TIRIK MANZARA) ==================== -->
+      <section id="tab-quron" class="tab-view active">
+        <!-- Mode pill row: "Ilovada o'qish" (replaces Diqqat rejimi!) + Pora / Xatm pills -->
+        <div class="top-action-row">
+          <button class="read-in-app-btn" id="openQuranReaderBtn" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>Ilovada o'qish</span>
+          </button>
+          <button class="stage-preview-btn" id="openStagesBtn" type="button">
+            <span id="stageBtnIcon">🏜️</span>
+            <span id="stageBtnTitle">Sahro</span>
+          </button>
+        </div>
+
+        <!-- Category pills (matching Zikr Marafoni's blue pill bar) -->
+        <div class="pill-tabs" id="quranSubTabs">
+          <button class="pill-btn active" data-sub="marathon">Marafon</button>
+          <button class="pill-btn" data-sub="poras">30 Pora</button>
+          <button class="pill-btn" data-sub="milestones">Bog'im</button>
+        </div>
+
+        <!-- Sub-view 1: Main Pora Marathon Card + Evolving Desert-to-Palace World -->
+        <div id="sub-marathon" class="sub-view active">
+          <div class="reader-stage" id="worldCard">
+            <!-- Stage motivation header -->
+            <div class="world-header">
+              <div class="world-stage-chip">
+                <span id="worldStageEmoji">🏜️</span>
+                <strong id="worldStageName">Sahro</strong>
+                <span class="world-khatm-tag" id="worldKhatmTag">0 / 30 pora</span>
+              </div>
+              <p class="world-motivation" id="worldMotivationText">Ilk porani o'qing — sahro yashil maysaga aylanadi!</p>
+            </div>
+
+            <!-- Next Pora quick info + quick open in Mushaf -->
+            <div class="next-pora-card">
+              <div class="next-pora-info">
+                <div class="next-pora-kicker">NAVBATDAGI PORA</div>
+                <div class="next-pora-title" id="nextPoraTitle">1-pora · Alif Lam Mim</div>
+                <div class="next-pora-sub" id="nextPoraSub">1–21-betlar · Fotiha surasidan</div>
+              </div>
+              <button class="next-pora-open-btn" id="openNextPoraMushafBtn" type="button">Ochish →</button>
+            </div>
+
+            <!-- Evolving Living World Stage + Ornate Center Circle -->
+            <div class="hero-counter-stage" id="heroWorldStage">
+              <!-- Dynamic SVG world injected by app.js based on totalPoras! -->
+              <div id="livingWorldSvgWrap" class="living-world-wrap"></div>
+
+              <button class="ornate-counter-btn" id="confirmPoraCircleBtn" type="button" aria-label="O'qilgan porani belgilash">
+                <!-- Original Quranic Rub el Hizb (8-pointed Juz star) in Burnished Gold -->
+                <svg class="star-ring" viewBox="0 0 220 220" aria-hidden="true">
+                  <g transform="translate(110,110)" fill="none" stroke="#C69749" stroke-opacity="0.55" stroke-width="2">
+                    <rect x="-76" y="-76" width="152" height="152" rx="14"/>
+                    <rect x="-76" y="-76" width="152" height="152" rx="14" transform="rotate(45)"/>
+                  </g>
+                  <g transform="translate(110,110)" fill="none" stroke="#0F5132" stroke-opacity="0.22" stroke-width="1.3">
+                    <rect x="-86" y="-86" width="172" height="172" rx="18" transform="rotate(22.5)"/>
+                    <rect x="-86" y="-86" width="172" height="172" rx="18" transform="rotate(67.5)"/>
+                  </g>
+                </svg>
+                <span class="counter-inner">
+                  <span class="counter-number" id="totalPorasBig">0</span>
+                  <span class="counter-sub">pora o'qildi</span>
+                  <span class="counter-hint">۞ Pora belgilash</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view 2: Interactive 30-Pora Grid (tap any poras -> oath confirmation!) -->
+        <div id="sub-poras" class="sub-view">
+          <div class="card khatm-summary-card">
+            <div class="khatm-head">
+              <div>
+                <h3>30 Pora Xatm jadvali</h3>
+                <p>O'qib tugatgan poralaringizni tanlab tasdiqlang</p>
+              </div>
+              <div class="khatm-badge" id="personalJuzBadge">0 / 30</div>
+            </div>
+            <div class="goal-track big">
+              <div class="goal-fill" id="personalJuzFill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="juz-grid" id="personalPoraGrid"></div>
+          <button class="btn-primary full-width hidden" id="confirmSelectedPorasBtn" type="button">
+            ✅ Tanlangan poralarni tasdiqlash
+          </button>
+        </div>
+
+        <!-- Sub-view 3: Bog'im (All 8 Motivational Stages & Achievements) -->
+        <div id="sub-milestones" class="sub-view">
+          <div class="section-intro">
+            <h3>Sahrodan Nurli Qasrlargacha</h3>
+            <p>Har bir o'qilgan pora bilan manzarangiz jonlanib, bog' va qasrlar barpo bo'ladi</p>
+          </div>
+          <div class="milestones-list" id="milestonesList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: REYTING (REAL ONLINE USERS BY PORAS) ==================== -->
+      <section id="tab-reyting" class="tab-view">
+        <div class="pill-tabs" id="leaderboardPeriodTabs">
+          <button class="pill-btn" data-period="today">Bugun</button>
+          <button class="pill-btn active" data-period="weekly">Haftalik</button>
+          <button class="pill-btn" data-period="all">Umumiy</button>
+        </div>
+
+        <div class="my-rank-banner" id="myRankBanner">
+          <div>
+            <div class="my-rank-label">Sizning o'rningiz (Real reyting)</div>
+            <div class="my-rank-value" id="myRankValue">1-o'rin</div>
+            <div class="my-rank-sub" id="myRankSub">eng faol 100% qatorida</div>
+          </div>
+          <div class="my-rank-score">
+            <span id="myRankScore">0</span>
+            <small>pora</small>
+          </div>
+        </div>
+
+        <div class="podium-row" id="podiumRow"></div>
+        <div class="card list-card" id="leaderboardList"></div>
+      </section>
+
+      <!-- ==================== TAB 3: KUNLIK ==================== -->
+      <section id="tab-kunlik" class="tab-view">
+        <div class="weekly-navy-card" id="weeklyCardPreview">
+          <div class="navy-top-row">
+            <span class="navy-kicker">HAFTALIK HISOBOTINGIZ</span>
+            <span class="navy-range" id="repWeekRange">—</span>
+          </div>
+          <div class="navy-stats-grid">
+            <div class="navy-glass-box">
+              <div class="navy-big" id="repRank">1-o'rin</div>
+              <div class="navy-sub" id="repPercent">eng faol 100% qatorida</div>
+            </div>
+            <div class="navy-glass-box">
+              <div class="navy-big" id="repWeekPoras">0 pora</div>
+              <div class="navy-sub" id="repStageText">Sahro · 0/30</div>
+            </div>
+          </div>
+          <div class="navy-invite-box">
+            <span class="navy-invite-icon">👥</span>
+            <span>Yaqinlaringizni ham Qur'onga chorlang — savobi sizga ham</span>
+          </div>
+          <div class="navy-footer-row">
+            <span>Oz bo'lsa ham, doimiy bo'lsin</span>
+            <strong id="repBotHandle">@quronmarafon_bot</strong>
+          </div>
+          <div class="navy-actions">
+            <button class="navy-btn" id="downloadCardBtn" type="button">🖼 Rasmni yuklash</button>
+            <button class="navy-btn primary" id="shareWeeklyBtn" type="button">📤 Ulashish</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h4>Oxirgi 7 kun faolligi (pora)</h4>
+            <span class="muted-small" id="weeklyTotalsText">0 pora</span>
+          </div>
+          <div class="week-strip" id="weekStrip"></div>
+        </div>
+
+        <div class="section-intro compact">
+          <h3>Kunlik Qur'on tavsiyalari</h3>
+          <p>Istalgan birini bosib Mushaf sahifasida o'qing</p>
+        </div>
+        <div class="routines-list" id="dailyRoutinesList"></div>
+      </section>
+
+      <!-- ==================== TAB 4: JAMOA ==================== -->
+      <section id="tab-jamoa" class="tab-view">
+        <div class="community-hero">
+          <div class="community-stat">
+            <strong id="globalTodayPoras">0</strong>
+            <span>bugun o'qilgan pora</span>
+          </div>
+          <div class="community-divider"></div>
+          <div class="community-stat">
+            <strong id="globalUsersCount">0</strong>
+            <span>real ishtirokchi</span>
+          </div>
+        </div>
+
+        <div class="team-actions-row">
+          <button class="btn-primary" id="openCreateTeamBtn" type="button">+ Jamoa ochish</button>
+          <button class="btn-outline" id="openJoinTeamBtn" type="button">Kod bilan kirish</button>
+        </div>
+
+        <div id="teamsContainer" class="teams-container"></div>
+      </section>
+
+      <!-- ==================== TAB 5: PROFIL ==================== -->
+      <section id="tab-profil" class="tab-view">
+        <div class="card profile-hero-card">
+          <div class="profile-avatar" id="profileAvatar">I</div>
+          <div class="profile-meta" style="flex:1;">
+            <h3 id="profileName">Ishtirokchi</h3>
+            <p id="profileSubtitle">Qur'on Marafoni a'zosi</p>
+          </div>
+          <button class="edit-name-btn" id="editNameBtn" type="button">✏️ Tahrirlash</button>
+        </div>
+
+        <div class="stats-grid-4">
+          <div class="mini-stat-card">
+            <strong id="statTotalPoras">0</strong>
+            <span>Jami pora</span>
+          </div>
+          <div class="mini-stat-card">
+            <strong id="statStreak">0 kun</strong>
+            <span>Streak</span>
+          </div>
+          <div class="mini-stat-card">
+            <strong id="statKhatms">0 marta</strong>
+            <span>To'liq Xatm</span>
+          </div>
+          <div class="mini-stat-card">
+            <strong id="statStage">🏜️ Sahro</strong>
+            <span>Bosqich</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h4>🎯 Kunlik maqsad (pora)</h4>
+            <span class="muted-small" id="goalLabelHint">1 pora / kun</span>
+          </div>
+          <div class="goal-preset-row" id="goalPresets">
+            <button class="preset-btn" data-goal="1">1</button>
+            <button class="preset-btn" data-goal="2">2</button>
+            <button class="preset-btn" data-goal="3">3</button>
+            <button class="preset-btn" data-goal="5">5</button>
+            <button class="preset-btn" data-goal="10">10</button>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h4>📖 Mushaf sozlamalari</h4>
+          <div class="setting-row">
+            <span>Tajvid ranglari</span>
+            <label class="switch">
+              <input type="checkbox" id="toggleTajweed" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <span>Qori (tilovat)</span>
+            <select id="reciterSelect" class="select-input"></select>
+          </div>
+          <div class="setting-row">
+            <span>Mushaf shrifti (<span id="mushafSizeVal">25</span>px)</span>
+            <input type="range" id="mushafSizeRange" min="19" max="34" value="25" />
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h4>🔔 Kunlik eslatma</h4>
+          <div class="setting-row">
+            <span>Telegram orqali eslatish</span>
+            <label class="switch">
+              <input type="checkbox" id="toggleReminder" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <span>Eslatma vaqti (Toshkent)</span>
+            <select id="reminderTimeSelect" class="select-input">
+              <option value="05:00">05:00 (Bomdod)</option>
+              <option value="06:00">06:00 (Tonggi)</option>
+              <option value="08:00">08:00 (Ertalab)</option>
+              <option value="13:00">13:00 (Peshin)</option>
+              <option value="20:00">20:00 (Kechki)</option>
+              <option value="22:00">22:00 (Uyqudan oldin)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card invite-card">
+          <div class="card-title-row">
+            <h4>🤝 Do'stlarni taklif qilish</h4>
+            <span class="ref-badge" id="refCountBadge">0 nafar</span>
+          </div>
+          <p class="muted-small">Yaqinlaringizni ham Qur'onga chorlang — savobi sizga ham yoziladi.</p>
+          <div class="ref-link-row">
+            <input type="text" id="refLinkInput" readonly value="https://t.me/quronmarafon_bot" />
+            <button class="btn-small" id="copyRefBtn" type="button">Nusxa</button>
+          </div>
+          <button class="btn-primary full-width" id="shareRefBtn" type="button">📤 Telegramda ulashish</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom 5-tab navigation (1-to-1 Zikr Marafoni) -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-tab="quron" type="button">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/>
+          <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2z"/>
+        </svg>
+        <span>Qur'on</span>
+      </button>
+      <button class="nav-item" data-tab="reyting" type="button">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+        <span>Reyting</span>
+      </button>
+      <button class="nav-item" data-tab="kunlik" type="button">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 6h11"/>
+          <path d="M9 12h11"/>
+          <path d="M9 18h11"/>
+          <path d="M4 6l1 1 2-2"/>
+          <path d="M4 12l1 1 2-2"/>
+          <path d="M4 18l1 1 2-2"/>
+        </svg>
+        <span>Kunlik</span>
+      </button>
+      <button class="nav-item" data-tab="jamoa" type="button">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Jamoa</span>
+      </button>
+      <button class="nav-item" data-tab="profil" type="button">
+        <span class="nav-icon-wrap">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span class="nav-dot" id="profileNotifDot"></span>
+        </span>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== FULLSCREEN OVERLAY 1: DARK QUR'ON INDEX (1-RASM) ==================== -->
+  <div id="quranIndexOverlay" class="quran-index-overlay hidden">
+    <div class="qi-header">
+      <button class="qi-icon-btn" id="closeQuranIndexBtn" type="button" aria-label="Orqaga">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h2 class="qi-title">Qur'on</h2>
+      <div class="qi-actions">
+        <button class="qi-icon-btn" id="qiResumeLastBtn" type="button" title="Oxirgi betni ochish">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </button>
+        <button class="qi-icon-btn" id="qiSearchToggleBtn" type="button" title="Qidirish">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button class="qi-icon-btn" id="qiJumpPageBtn" type="button" title="Betga o'tish (1-604)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="qiSearchWrap" class="qi-search-wrap hidden">
+      <input type="text" id="qiSearchInput" placeholder="Sura nomi, juz yoki bet raqami (1-604)..." autocomplete="off" />
+    </div>
+
+    <div class="qi-tabs" id="qiTabs">
+      <button class="qi-tab active" data-qitab="sura" type="button">SURA</button>
+      <button class="qi-tab" data-qitab="juz" type="button">JUZ</button>
+      <button class="qi-tab" data-qitab="bookmarks" type="button">XATCHO'PLAR</button>
+    </div>
+
+    <div class="qi-body" id="qiBody"></div>
+  </div>
+
+  <!-- ==================== FULLSCREEN OVERLAY 2: TAJWEED MADINAH MUSHAF PAGE (2-RASM) ==================== -->
+  <div id="mushafOverlay" class="mushaf-overlay hidden">
+    <!-- Floating top controls (toggleable on tap, visible initially briefly or pinned subtly) -->
+    <div class="mushaf-top-controls" id="mushafTopControls">
+      <button class="mushaf-ctrl-btn" id="mushafBackBtn" type="button">← Ro'yxat</button>
+      <div class="mushaf-ctrl-right">
+        <button class="mushaf-ctrl-btn" id="mushafJumpBtn" type="button">Bet: <span id="mushafCtrlPage">1</span></button>
+        <button class="mushaf-ctrl-btn" id="mushafBookmarkBtn" type="button" title="Xatcho'p">🔖</button>
+        <button class="mushaf-ctrl-btn finish-pora-btn" id="mushafFinishPoraBtn" type="button">✓ Porani tugatdim</button>
+      </div>
+    </div>
+
+    <!-- Authentic Cream Mushaf Page Canvas (exact 2nd screenshot!) -->
+    <div class="mushaf-paper" id="mushafPaper">
+      <div class="mushaf-page-head">
+        <span id="mushafSurahLabel">Fotiha surasi</span>
+        <span id="mushafJuzHizbLabel">1-juz, Hizb 1</span>
+      </div>
+
+      <div class="mushaf-text-area" id="mushafTextArea" dir="rtl">
+        Yuklanmoqda...
+      </div>
+
+      <div class="mushaf-page-footer">
+        <button class="mushaf-nav-arrow" id="mushafNextPageBtn" type="button" title="Keyingi bet (chapga)">← Keyingi bet</button>
+        <span class="mushaf-page-num" id="mushafPageNum">1</span>
+        <button class="mushaf-nav-arrow" id="mushafPrevPageBtn" type="button" title="Oldingi bet (o'ngga)">Oldingi bet →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIRST-TIME ONBOARDING: CUSTOM NAME ENTRY ==================== -->
+  <div id="onboardingOverlay" class="onboarding-overlay hidden">
+    <div class="onboarding-card">
+      <div class="onboarding-emblem">۞</div>
+      <div class="onboarding-kicker">QUR'ON MARAFONI</div>
+      <h2 class="onboarding-title">Assalomu alaykum!</h2>
+      <p class="onboarding-sub">
+        Marafon va reytingda qaysi ism bilan ko'rinishni xohlaysiz? Telegram profil ismingiz ko'rsatilmaydi — o'zingiz xohlagan ismni yozing.
+      </p>
+
+      <label class="onboarding-label" for="onboardingNameInput">Ismingiz</label>
+      <input
+        type="text"
+        id="onboardingNameInput"
+        class="onboarding-input"
+        placeholder="Masalan: Abdulloh, Madina..."
+        maxlength="32"
+        autocomplete="off"
+      />
+
+      <label class="onboarding-label">Kunlik maqsadingiz</label>
+      <div class="onboarding-goals" id="onboardingGoalRow">
+        <button type="button" class="ob-goal-btn active" data-obgoal="1">1 pora</button>
+        <button type="button" class="ob-goal-btn" data-obgoal="2">2 pora</button>
+        <button type="button" class="ob-goal-btn" data-obgoal="3">3 pora</button>
+      </div>
+
+      <button type="button" id="onboardingSubmitBtn" class="btn-primary full-width onboarding-submit" disabled>
+        Marafonni boshlash →
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop (Oath Confirmation / Stages / Create Team / Jump Page) -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-sheet" id="modalSheet">
+      <div class="modal-handle"></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
