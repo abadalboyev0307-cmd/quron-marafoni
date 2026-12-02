@@ -117,27 +117,28 @@ export function createTelegramBot(db) {
     const from = ctx.from;
     if (!from) return;
     const user = await db.upsertUser({
-      telegramId: String(from.id),
-      username: from.username || "",
-      firstName: from.first_name || "Foydalanuvchi"
+      telegramId: String(from.id)
     });
     const refLink = `https://t.me/${botUsername}?start=ref_${user.telegramId}`;
-    const shareText = encodeURIComponent(
-      "Assalomu alaykum! Keling, birgalikda Qur'on Marafonida poralab Xatm qilamiz:"
-    );
-    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${shareText}`;
+    const inviteText =
+      `Ushbu bot orqali har kuni Qur'oni Karim o'qib, 30 pora xatm qilishingiz mumkin. O'zi sizga eslatadi va ilhomlantiradi.`;
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent(inviteText)}`;
 
+    // 1. Short stats notice
     await ctx.reply(
-      [
-        `🤝 <b>Yaqinlaringizni Qur'onga chorlang — savobi sizga ham!</b>`,
-        "",
-        `Shaxsiy taklif havolangiz:`,
-        `<code>${refLink}</code>`,
-        "",
-        `👥 Siz orqali qo'shilganlar soni: <b>${user.referralCount || 0} nafar</b>`
-      ].join("\n"),
-      { parse_mode: "HTML", reply_markup: new InlineKeyboard().url("📤 Do'stlarga yuborish", shareUrl) }
+      `🤝 <b>Yaqinlaringizni Qur'onga chorlang — savobi sizga ham!</b>\n👥 Siz orqali qo'shilganlar: <b>${user.referralCount || 0} nafar</b>\n\nPastdagi tayyor xabarni do'stlaringizga yuboring (Forward) yoki tugmani bosing 👇`,
+      { parse_mode: "HTML" }
     );
+
+    // 2. Clean forward-ready message with full Telegram Rich Link Preview card!
+    await ctx.reply(`${inviteText} ${refLink}`, {
+      link_preview_options: {
+        is_disabled: false,
+        prefer_small_media: true,
+        show_above_text: false
+      },
+      reply_markup: new InlineKeyboard().url("📤 Do'stlarga yuborish", shareUrl)
+    });
   });
 
   bot.command("hisobot", async (ctx) => {
@@ -208,6 +209,12 @@ export function createTelegramBot(db) {
     try {
       const me = await bot.api.getMe();
       botUsername = me.username || botUsername;
+      await bot.api.setMyShortDescription({
+        short_description: "Ushbu bot orqali har kuni Qur'oni Karim o'qib, 30 pora xatm qilishingiz mumkin. O'zi sizga eslatadi va ilhomlantiradi."
+      });
+      await bot.api.setMyDescription({
+        description: "🌙 QUR'ON MARAFONI\n\n• 30 pora bo'yicha Qur'on xatm rejasi\n• Ilova ichida tajvid rangli Madina Mushafi (604 bet)\n• Har bir pora bilan sahrodan nurli qasrlargacha jonlanadigan bog'\n• Haqiqiy reyting, jamoaviy xatm va kunlik eslatmalar\n\nOz bo'lsa ham, doimiy bo'lsin!"
+      });
       await bot.api.setMyCommands([
         { command: "start", description: "Marafonni boshlash" },
         { command: "hisobot", description: "Haftalik hisobot kartochkasi" },

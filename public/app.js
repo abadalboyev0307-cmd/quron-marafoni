@@ -1329,7 +1329,7 @@ function bindEvents() {
   $("shareRefBtn").addEventListener("click", () => {
     shareToTelegram(
       $("refLinkInput").value,
-      "Assalomu alaykum! Keling, birgalikda Qur'on Marafonida poralab Xatm qilamiz:"
+      "Ushbu bot orqali har kuni Qur'oni Karim o'qib, 30 pora xatm qilishingiz mumkin. O'zi sizga eslatadi va ilhomlantiradi."
     );
   });
 }
