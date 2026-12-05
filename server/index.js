@@ -207,6 +207,15 @@ async function main() {
 
   app.listen(PORT, "0.0.0.0", async () => {
     console.log(`🌙 Qur'on Marafoni server running on http://0.0.0.0:${PORT}`);
+
+    // Self keep-alive: ping own public URL every 10 min so Render free tier never sleeps
+    const selfUrl = (process.env.RENDER_EXTERNAL_URL || process.env.WEBAPP_URL || "").replace(/\/$/, "");
+    if (selfUrl.startsWith("https://")) {
+      setInterval(() => {
+        fetch(`${selfUrl}/health`).catch(() => {});
+      }, 10 * 60 * 1000);
+      console.log(`[KeepAlive] Self-ping enabled: ${selfUrl}/health`);
+    }
     if (botRuntime) {
       try {
         await botRuntime.initBotMetadata();
