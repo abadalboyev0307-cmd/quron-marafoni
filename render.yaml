@@ -18,10 +18,4 @@ services:
       - key: BOT_TOKEN
         sync: false
       - key: DATABASE_URL
-        fromDatabase:
-          name: quron-marafoni-db
-          property: connectionString
-
-databases:
-  - name: quron-marafoni-db
-    plan: free
+        sync: false
